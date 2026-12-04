@@ -92,21 +92,29 @@ export default function Home() {
   const [link, setLink] = useState('');
   const [release, setRelease] = useState(null);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
   async function handleDrop(e) {
     e.preventDefault();
     setError('');
-    const res = await fetch('/api/drop?url=' + encodeURIComponent(link));
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.error);
-      return;
+    setBusy(true);
+    try {
+      const res = await fetch('/api/drop?url=' + encodeURIComponent(link));
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error);
+        return;
+      }
+      const theme = data.thumb ? await themeFrom(data.thumb) : null;
+      const root = document.documentElement;
+      root.style.setProperty('--paper', theme ? theme.paper : '#ece5d6');
+      root.style.setProperty('--ink', theme ? theme.ink : '#16150f');
+      setRelease(data);
+    } catch {
+      setError('Something went wrong. Check your connection and try again.');
+    } finally {
+      setBusy(false);
     }
-    const theme = data.thumb ? await themeFrom(data.thumb) : null;
-    const root = document.documentElement;
-    root.style.setProperty('--paper', theme ? theme.paper : '#ece5d6');
-    root.style.setProperty('--ink', theme ? theme.ink : '#16150f');
-    setRelease(data);
   }
 
   return (
@@ -117,10 +125,10 @@ export default function Home() {
           onChange={(e) => setLink(e.target.value)}
           placeholder="Paste a YouTube link"
         />
-        <button>Drop</button>
+        <button disabled={busy}>{busy ? 'Dropping…' : 'Drop'}</button>
       </form>
 
-      {error && <p>{error}</p>}
+      {error && <p className="error">{error}</p>}
 
       {release && (
         <article>

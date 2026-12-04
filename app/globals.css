@@ -2,12 +2,13 @@
   --paper: #ece5d6;
   --ink: #16150f;
 }
+
 body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
   font-family: Helvetica, Arial, sans-serif;
-    transition: background 0.6s, color 0.6s;
+  transition: background 0.6s, color 0.6s;
 }
 
 main {
@@ -27,6 +28,7 @@ input {
   font-size: 1.1rem;
   padding: 14px 0;
   background: transparent;
+  color: inherit;
   border: 0;
   outline: none;
 }
@@ -41,6 +43,18 @@ form button {
   border: 0;
   padding: 0 24px;
   cursor: pointer;
+}
+
+form button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.error {
+  margin: 16px 0 0;
+  padding-left: 12px;
+  border-left: 4px solid var(--ink);
+  font-weight: 700;
 }
 
 h1 {
@@ -58,6 +72,7 @@ iframe {
   border: 0;
   display: block;
 }
+
 article > p {
   margin: 40px 0 0;
   font-size: 0.8rem;
@@ -104,6 +119,7 @@ section button {
   text-transform: uppercase;
   letter-spacing: 0.1em;
   background: none;
+  color: inherit;
   border: 0;
   padding: 0;
   text-decoration: underline;
