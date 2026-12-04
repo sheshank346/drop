@@ -16,5 +16,12 @@ export async function GET(request) {
   }
   const data = await res.json();
 
-  return Response.json({ id, title: data.title, author: data.author_name });
+    const img = await fetch('https://i.ytimg.com/vi/' + id + '/hqdefault.jpg');
+  let thumb = null;
+  if (img.ok) {
+    const bytes = Buffer.from(await img.arrayBuffer());
+    thumb = 'data:image/jpeg;base64,' + bytes.toString('base64');
+  }
+
+  return Response.json({ id, title: data.title, author: data.author_name, thumb });
 }

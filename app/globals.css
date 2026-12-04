@@ -1,8 +1,13 @@
+:root {
+  --paper: #ece5d6;
+  --ink: #16150f;
+}
 body {
   margin: 0;
-  background: #ece5d6;
-  color: #16150f;
+  background: var(--paper);
+  color: var(--ink);
   font-family: Helvetica, Arial, sans-serif;
+    transition: background 0.6s, color 0.6s;
 }
 
 main {
@@ -13,7 +18,7 @@ main {
 
 form {
   display: flex;
-  border-bottom: 3px solid #16150f;
+  border-bottom: 3px solid var(--ink);
 }
 
 input {
@@ -31,8 +36,8 @@ form button {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  background: #16150f;
-  color: #ece5d6;
+  background: var(--ink);
+  color: var(--paper);
   border: 0;
   padding: 0 24px;
   cursor: pointer;
@@ -70,13 +75,13 @@ section h2 {
   text-transform: uppercase;
   letter-spacing: 0.14em;
   padding-bottom: 8px;
-  border-bottom: 3px solid #16150f;
+  border-bottom: 3px solid var(--ink);
   margin: 0;
 }
 
 section div {
   padding: 20px 0;
-  border-bottom: 1px solid #16150f;
+  border-bottom: 1px solid var(--ink);
 }
 
 section h3 {
