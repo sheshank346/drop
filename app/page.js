@@ -49,6 +49,18 @@ function themeFrom(src) {
 
 function makePosts(r) {
   const link = 'https://youtu.be/' + r.id;
+
+  // If the AI wrote the posts, use them and put the real link in
+  if (r.copy) {
+    const put = (text) => text.replace('{{LINK}}', link);
+    return [
+      { name: 'Discord', text: put(r.copy.discord) },
+      { name: 'Telegram', text: put(r.copy.telegram) },
+      { name: 'X', text: put(r.copy.x) },
+    ];
+  }
+
+  // Otherwise fall back to the plain templates
   const room = 280 - 23 - 1;
   const short = r.title.length > room ? r.title.slice(0, room - 1) + '…' : r.title;
   return [
