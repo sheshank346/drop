@@ -1,3 +1,4 @@
+import './globals.css';
 export const metadata = {
   title: 'Drop',
   description: 'Paste a YouTube link. Get a release page.',
