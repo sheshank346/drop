@@ -72,6 +72,7 @@ function makePosts(r) {
 
 function Post({ name, text }) {
   const [copied, setCopied] = useState(false);
+  const [sendState, setSendState] = useState(''); // '', 'sending', 'sent', 'failed'
 
   async function copy() {
     await navigator.clipboard.writeText(text);
@@ -79,11 +80,42 @@ function Post({ name, text }) {
     setTimeout(() => setCopied(false), 1200);
   }
 
+  async function sendToDiscord() {
+    setSendState('sending');
+    try {
+      const res = await fetch('/api/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+      setSendState(res.ok ? 'sent' : 'failed');
+    } catch {
+      setSendState('failed');
+    }
+    setTimeout(() => setSendState(''), 2500);
+  }
+
+  const sendLabel = {
+    '': 'Send to Discord',
+    sending: 'Sending…',
+    sent: 'Sent',
+    failed: 'Could not send',
+  }[sendState];
+
   return (
     <div>
       <h3>{name}</h3>
       <pre>{text}</pre>
       <button onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+      {name === 'Discord' && (
+        <button
+          style={{ marginLeft: 20 }}
+          onClick={sendToDiscord}
+          disabled={sendState === 'sending'}
+        >
+          {sendLabel}
+        </button>
+      )}
     </div>
   );
 }
