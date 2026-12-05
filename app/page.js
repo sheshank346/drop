@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 function toHsl(r, g, b) {
   r /= 255; g /= 255; b /= 255;
@@ -120,18 +120,29 @@ function Post({ name, text }) {
   );
 }
 
+function CopyPageLink({ id }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    await navigator.clipboard.writeText(window.location.origin + '/?v=' + id);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1200);
+  }
+
+  return <button onClick={copy}>{copied ? 'Copied' : 'Copy page link'}</button>;
+}
+
 export default function Home() {
   const [link, setLink] = useState('');
   const [release, setRelease] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  async function handleDrop(e) {
-    e.preventDefault();
+  async function load(url) {
     setError('');
     setBusy(true);
     try {
-      const res = await fetch('/api/drop?url=' + encodeURIComponent(link));
+      const res = await fetch('/api/drop?url=' + encodeURIComponent(url));
       const data = await res.json();
       if (!res.ok) {
         setError(data.error);
@@ -142,12 +153,29 @@ export default function Home() {
       root.style.setProperty('--paper', theme ? theme.paper : '#ece5d6');
       root.style.setProperty('--ink', theme ? theme.ink : '#16150f');
       setRelease(data);
+      // each release gets its own address that can be shared
+      window.history.replaceState(null, '', '?v=' + data.id);
     } catch {
       setError('Something went wrong. Check your connection and try again.');
     } finally {
       setBusy(false);
     }
   }
+
+  function handleDrop(e) {
+    e.preventDefault();
+    load(link);
+  }
+
+  // If the page was opened with ?v=VIDEOID, load that release straight away
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('v');
+    if (id && /^[\w-]{11}$/.test(id)) {
+      const url = 'https://youtu.be/' + id;
+      setLink(url);
+      load(url);
+    }
+  }, []);
 
   return (
     <main>
@@ -171,6 +199,28 @@ export default function Home() {
             title={release.title}
             allowFullScreen
           />
+
+          <aside className={release.thumb ? 'credits' : 'credits noimg'}>
+            {release.thumb && <img src={release.thumb} alt={'Cover of ' + release.title} />}
+            <dl>
+              <dt>Released by</dt>
+              <dd>{release.author}</dd>
+              <dt>Watch</dt>
+              <dd>
+                <a
+                  href={'https://youtu.be/' + release.id}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  On YouTube
+                </a>
+              </dd>
+              <dt>Share</dt>
+              <dd>
+                <CopyPageLink id={release.id} />
+              </dd>
+            </dl>
+          </aside>
 
           <section>
             <h2>Announce it</h2>

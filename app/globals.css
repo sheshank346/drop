@@ -81,6 +81,57 @@ article > p {
   letter-spacing: 0.14em;
 }
 
+.credits {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 28px;
+  align-items: start;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 3px solid var(--ink);
+}
+
+.credits.noimg {
+  grid-template-columns: 1fr;
+}
+
+.credits img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+}
+
+.credits dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  row-gap: 12px;
+}
+
+.credits dt {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  padding-top: 2px;
+}
+
+.credits dd {
+  margin: 0;
+}
+
+.credits a,
+.credits button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 section {
   margin-top: 64px;
 }
@@ -124,4 +175,10 @@ section button {
   padding: 0;
   text-decoration: underline;
   cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .credits {
+    grid-template-columns: 1fr;
+  }
 }
